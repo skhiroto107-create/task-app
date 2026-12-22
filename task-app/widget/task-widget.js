@@ -181,6 +181,7 @@ function buildWidget(state, famOverride) {
   const late = dated.filter((t) => t.d < today).length;
   const byDay = {}; dated.forEach((t) => (byDay[t.d] = byDay[t.d] || []).push(t));
   const ctx = { today, cats, byDay };
+  const all = [...dated, ...todo]; // 期日順のあとに ToDo（アプリのリストと同じ並び）
 
   // 見出し
   const head = w.addStack();
@@ -199,8 +200,8 @@ function buildWidget(state, famOverride) {
 
   if (fam === "small") {
     w.addSpacer(8);
-    const list = dated.slice(0, 3);
-    if (!list.length) { const e = w.addText(todo.length ? "ToDo " + todo.length + "件" : "予定はありません"); e.font = Font.systemFont(13); e.textColor = SUB; }
+    const list = all.slice(0, 3);
+    if (!list.length) { const e = w.addText("Task はありません"); e.font = Font.systemFont(13); e.textColor = SUB; }
     list.forEach((t, i) => { if (i) w.addSpacer(5); addRow(w, t, cats[t.c], today, tomorrow, false, 13); });
     w.addSpacer();
   } else if (fam === "medium") {
@@ -216,8 +217,8 @@ function buildWidget(state, famOverride) {
     days.forEach((d) => addDayCell(dr, d, ymd(d), ctx, cw, 30, true));
     strip.addSpacer();
     w.addSpacer(6);
-    const list = dated.slice(0, 2);
-    if (!list.length) { const e = w.addText(todo.length ? "期日のある Task はありません・ToDo " + todo.length + "件" : "Task はありません"); e.font = Font.systemFont(13); e.textColor = SUB; }
+    const list = all.slice(0, 2);
+    if (!list.length) { const e = w.addText("Task はありません"); e.font = Font.systemFont(13); e.textColor = SUB; }
     list.forEach((t, i) => { if (i) w.addSpacer(4); addRow(w, t, cats[t.c], today, tomorrow, true, 13); });
     w.addSpacer();
   } else {
@@ -242,8 +243,8 @@ function buildWidget(state, famOverride) {
     }
     box.addSpacer();
     w.addSpacer(8);
-    const rows = dated.slice(0, weeks > 5 ? 3 : 4);
-    if (!rows.length) { const e = w.addText(todo.length ? "期日のある Task はありません・ToDo " + todo.length + "件" : "Task はありません"); e.font = Font.systemFont(13); e.textColor = SUB; }
+    const rows = all.slice(0, weeks > 5 ? 3 : 4);
+    if (!rows.length) { const e = w.addText("Task はありません"); e.font = Font.systemFont(13); e.textColor = SUB; }
     rows.forEach((t, i) => { if (i) w.addSpacer(5); addRow(w, t, cats[t.c], today, tomorrow, true, 13); });
     w.addSpacer();
   }
