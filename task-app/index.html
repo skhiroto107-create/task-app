@@ -594,6 +594,19 @@ $('main').onclick=e=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 render();
 
+/* ---------- 新しい版が出たら自動で切り替える ---------- */
+const BUILD='20261222044738';
+async function checkUpdate(){
+  try{
+    if($('sheet').classList.contains('show'))return;
+    const r=await fetch('/?v='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(new RegExp('const '+'BUILD=\'([0-9]+)\''));
+    if(m&&m[1]!==BUILD&&!$('sheet').classList.contains('show'))location.reload();
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
+setTimeout(checkUpdate,3000);
+
 
 /* ---------- iPhone・PC sync (standalone) ---------- */
 let syncCode='';try{syncCode=localStorage.getItem(KEY+'-sync')||''}catch(e){}
