@@ -324,7 +324,11 @@ function calHTML(){
     const days=Object.keys(map).filter(k=>k.slice(0,7)===calMonth).sort();
     const inMonth=days.flatMap(k=>map[k]), open=inMonth.filter(x=>!x.done).length, late=inMonth.filter(x=>!x.done&&x.d<t).length;
     const stat=`<div class="mstat"><span>残り <b>${open}</b>件</span><span>完了 <b>${inMonth.length-open}</b>件</span>${late?`<span style="color:var(--red)">期限切れ <b style="color:var(--red)">${late}</b>件</span>`:''}</div>`;
-    const agenda=days.length?days.map(k=>`<div class="gh${k===t?'':''}" id="d-${k}"><span${k===t?' style="color:var(--red)"':''}>${mdLong(k)}${k===t?'・今日':''}${holidayName(k)?`<em class="hname">${holidayName(k)}</em>`:''}</span><small>${map[k].filter(x=>!x.done).length}件</small></div><div class="group">${map[k].map(x=>itemHTML(x,false)).join('')}</div>`).join(''):`<div class="empty" style="padding-top:28px">この月の Task はありません</div>`;
+    // 並び: 今日 → 先の日付を順に下へ。過ぎた日はいちばん下（近い日から）
+    const block=k=>{const items=map[k]||[];return `<div class="gh" id="d-${k}"><span${k===t?' style="color:var(--red)"':''}>${mdLong(k)}${k===t?'・今日':''}${holidayName(k)?`<em class="hname">${holidayName(k)}</em>`:''}</span><small>${items.filter(x=>!x.done).length}件</small></div>${items.length?`<div class="group">${items.map(x=>itemHTML(x,false)).join('')}</div>`:`<div class="empty" style="padding:10px 4px;text-align:left">予定はありません</div>`}`};
+    const upcoming=days.filter(k=>k>=t),past=days.filter(k=>k<t).reverse();
+    if(calMonth===t.slice(0,7)&&!upcoming.includes(t))upcoming.unshift(t);
+    const agenda=(upcoming.length||past.length)?upcoming.map(block).join('')+(past.length?`<div class="gh" style="margin-top:30px"><span>過ぎた日</span><small>${past.length}日</small></div>`+past.map(block).join(''):''):`<div class="empty" style="padding-top:28px">この月の Task はありません</div>`;
     const todo=S.tasks.filter(x=>!x.d&&!x.done&&inFilter(x)).sort(byDue);
     const todoH=todo.length?`<div class="gh" id="todo-sec"><span>ToDo</span><small>${todo.length}件</small></div><div class="group">${todo.map(x=>itemHTML(x)).join('')}</div>`:'';
     return `${seg}<div class="cal">${head}<div class="wk">${[...W].map(w=>`<span>${w}</span>`).join('')}</div><div class="grid mo">${cells}</div></div>${agenda}${todoH}`;
