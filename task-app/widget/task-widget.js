@@ -156,7 +156,7 @@ function buildWidget(state, famOverride) {
   w.backgroundGradient = g;
   w.url = APP_URL;
   w.setPadding(14, 16, 14, 16);
-  w.refreshAfterDate = new Date(Date.now() + 10 * 60 * 1000);
+  w.refreshAfterDate = new Date(Date.now() + 5 * 60 * 1000); // iPhone に「5分後には書き換えてほしい」と伝える（実際のタイミングは iPhone が決める）
   const fam = famOverride || config.widgetFamily || "large";
 
   if (state.message) {
